@@ -1364,12 +1364,16 @@ int gettimetxt(double secs, char *timetxt, long timetxtlen)
      int ret = snprintf(timetxt, timetxtlen, "%.4f", secs / 3600.0);
      val = ret;
     }
-    else
-    {
+    
+    if (hours <= 168 && hours > 0){
+        /*separate if block to constrain size of hours for gcc-16*/
+    
         minutes = (int)((secs - 3600 * hours) / 60);
         seconds = (int)(secs - 3600 * hours - minutes * 60);
-        int ret = snprintf(timetxt, timetxtlen, "%d:%02d:%02d", hours, minutes, seconds);
-        if (ret < 0) {
+        char tmp[17];  /* gcc 16 assuming hours has len 10, so size up to accomodate */
+        snprintf(tmp, sizeof(tmp), "%d:%02d:%02d", hours, minutes, seconds);
+        int ret = snprintf(timetxt, timetxtlen, "%s", tmp);
+        if (ret < 0 || ret >= timetxtlen) {
             val = ret;
         }
     }
